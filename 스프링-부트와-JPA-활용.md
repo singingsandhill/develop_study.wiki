@@ -1,8 +1,8 @@
-## recompile 노하우 :
+## 1. recompile 노하우 :
 
 spring-devtools 의존성 추가 → 상단메뉴의 build → recomplie’’ 클릭 → 해당 파일만 리컴파일 함
 
-## Test 관련
+## 2. Test 관련
 
 * Test 실행시 `Transactional`내에서 이루어 져야 함
    * spring annotation사용이 좋음(라이브러리 2개임, javax도 있음)
@@ -11,7 +11,7 @@ spring-devtools 의존성 추가 → 상단메뉴의 build → recomplie’’ �
 * test 작성 단축키 : crtl + shift + t 
 
 
-## live template
+## 3. live template
 ### 1. Live Template 등록하기
 #### (1) IntelliJ 설정 열기
 * File > Settings(Windows/Linux) 또는 IntelliJ IDEA > Preferences(macOS)를 클릭합니다.
@@ -37,3 +37,56 @@ Log.d("$TAG$", "$MESSAGE$");
 #### (1) 템플릿 호출
 * 텍스트 편집기에 등록한 단축어를 입력합니다.
 * 단축어를 입력한 후 Tab 키를 누르면 템플릿이 확장됩니다.
+
+## 4. 엔티티 메서드
+핵심 비즈니스 로직의 메서드는 엔티티 안에 있는 것이 객체지향적
+
+```java
+@Entity
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "dtype")
+@Getter
+@Setter
+public abstract class Item {
+    @Id
+    @GeneratedValue
+    @Column(name = "item_id")
+    private Long id;
+
+    private String name;
+
+    private int price;
+
+    private int stockQuantity;
+
+    @ManyToMany(mappedBy = "items")
+    private List<Category> categories;
+
+    //==비즈니스 로직==//
+
+    /**
+     * stock 증가
+     *
+     * @param quantity
+     */
+    public void addStockQuantity(int quantity) {
+        this.stockQuantity += quantity;
+    }
+
+    /**
+     * stock 감소
+     *
+     * @param quantity
+     */
+    public void removeStockQuantity(int quantity) {
+        int restStock = this.stockQuantity -= quantity;
+        if (restStock < 0) {
+            throw new NoEnoughStockException("need more stock");
+
+        }
+
+        this.stockQuantity = restStock;
+    }
+}
+
+```
