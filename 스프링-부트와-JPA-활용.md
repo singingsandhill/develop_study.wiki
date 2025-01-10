@@ -90,3 +90,9 @@ public abstract class Item {
 }
 
 ```
+
+
+## 5. Intellij short cut
+* 메서드화 : crtl + alt + m
+* 하드코딩 매개변수화 : crtl + alt + p
+* test 코드에서 기존 클래스 이동 : crtl + shift + t
